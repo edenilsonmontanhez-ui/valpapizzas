@@ -241,8 +241,8 @@ const HORARIOS = {
   2: {abertura:'19:00', fechamento:'22:30'}, // terça
   3: {abertura:'19:00', fechamento:'22:30'}, // quarta
   4: {abertura:'19:00', fechamento:'22:30'}, // quinta
-  5: {abertura:'19:00', fechamento:'23:00'}, // sexta
-  6: {abertura:'19:00', fechamento:'23:00'}, // sábado
+  5: {abertura:'19:00', fechamento:'22:30'}, // sexta
+  6: {abertura:'19:00', fechamento:'22:30'}, // sábado
 };
 const NOME_DIA = {0:'Domingo',1:'Segunda',2:'Terça',3:'Quarta',4:'Quinta',5:'Sexta',6:'Sábado'};
 const CARDAPIO = {
@@ -437,9 +437,15 @@ function renderCardapio(){
   }
   $('#abas').innerHTML = nav;
   $('#cardapio').innerHTML = html;
-  const linhaHorario = [0,1,2,3,4,5,6].map(d => {
-    const h = HORARIOS[d];
-    return NOME_DIA[d] + ': ' + (h ? hm(h.abertura) + ' às ' + hm(h.fechamento) : 'Fechado');
+  const grupos = [];
+  [2,3,4,5,6,0,1].forEach(d => {
+    const h = HORARIOS[d], ch = h ? h.abertura + '-' + h.fechamento : 'x';
+    if (grupos.length && grupos[grupos.length-1].ch === ch) grupos[grupos.length-1].dias.push(d);
+    else grupos.push({ch, h, dias:[d]});
+  });
+  const linhaHorario = grupos.map(g => {
+    const n = g.dias.length > 1 ? NOME_DIA[g.dias[0]] + ' a ' + NOME_DIA[g.dias[g.dias.length-1]] : NOME_DIA[g.dias[0]];
+    return n + ': ' + (g.h ? hm(g.h.abertura) + ' às ' + hm(g.h.fechamento) : 'Fechado');
   }).join(' · ');
   $('#rodape').innerHTML = '<strong>Horário de atendimento</strong><br>' + esc(linhaHorario)
     + '<br><br><strong>' + esc(CONFIG.taxaEntrega > 0 ? 'Taxa de entrega' : 'Entrega') + '</strong><br>'
