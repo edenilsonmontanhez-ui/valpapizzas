@@ -251,13 +251,15 @@ const HORARIOS = {
 const NOME_DIA = {0:'Domingo',1:'Segunda',2:'Terça',3:'Quarta',4:'Quinta',5:'Sexta',6:'Sábado'};
 // Exceções por data (AAAA-MM-DD). Têm prioridade sobre os horários da semana. null = fechado.
 const EXCECOES = {
-  '2026-12-21': {abertura:'19:00', fechamento:'22:30'}, // segunda (aberto, horário especial)
-  '2026-12-22': {abertura:'19:00', fechamento:'22:30'},
-  '2026-12-23': {abertura:'19:00', fechamento:'22:30'},
-  '2026-12-24': null, '2026-12-25': null, '2026-12-26': null, '2026-12-27': null,
+  '2026-12-28': {abertura:'19:00', fechamento:'22:30'}, // segunda (aberto, horário especial)
+  '2026-12-29': {abertura:'19:00', fechamento:'22:30'},
+  '2026-12-30': {abertura:'19:00', fechamento:'22:30'},
+  '2026-12-31': null, '2027-01-01': null,                // fechado
+  '2027-01-02': {abertura:'19:00', fechamento:'22:30'},
+  '2027-01-03': {abertura:'19:00', fechamento:'22:30'},
 };
 // Aviso especial: aparece até a data indicada (inclusive).
-const AVISO_ESPECIAL = {ate:'2026-12-27', texto:'Horário especial de fim de ano: abertos nos dias 21, 22 e 23/12, das 19h às 22h30. Fechados de 24 a 27/12. Voltamos na terça, 29/12, às 19h.'};
+const AVISO_ESPECIAL = {ate:'2027-01-03', texto:'Horário especial de fim de ano: abertos em 28, 29 e 30/12 e em 02 e 03/01, das 19h às 22h30. Fechados em 31/12 e 01/01. Voltamos sábado, 02/01, às 19h.'};
 const CARDAPIO = {
 tamanhos: [
 {nome:'Broto',desc:'25 cm, 4 fatias',meio:false},
