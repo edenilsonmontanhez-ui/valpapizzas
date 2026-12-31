@@ -41,9 +41,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--queijo);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* Aviso especial */
-.aviso-semana{background:#FFC229;color:#4A2E0A;text-align:center;font-weight:700;font-size:.92rem;padding:10px 16px;line-height:1.45}
-
 /* Topo */
 .topo{background:var(--creme);color:var(--marrom);padding:18px 20px 20px;text-align:center;position:relative}
 .topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#0A8A3C 0 33.33%,#FFFFFF 33.33% 66.66%,#C0281C 66.66%)}
@@ -153,7 +150,6 @@ legend{font-weight:800;font-size:1rem;margin-bottom:8px;padding:0}
     <p class="status" id="status" role="status"><span class="luz" aria-hidden="true"></span><span id="statusTxt">Verificando horário</span></p>
   </div>
 </header>
-<div class="aviso-semana" id="avisoSemana" role="status" hidden></div>
 <nav class="abas" aria-label="Seções do cardápio"><div class="abas-in" id="abas"></div></nav>
 <main id="cardapio"></main>
 <p class="rodape" id="rodape"></p>
@@ -249,58 +245,46 @@ const HORARIOS = {
   6: {abertura:'19:00', fechamento:'22:30'}, // sábado
 };
 const NOME_DIA = {0:'Domingo',1:'Segunda',2:'Terça',3:'Quarta',4:'Quinta',5:'Sexta',6:'Sábado'};
-// Exceções por data (AAAA-MM-DD). Têm prioridade sobre os horários da semana. null = fechado.
-const EXCECOES = {
-  '2026-12-28': {abertura:'19:00', fechamento:'22:30'}, // segunda (aberto, horário especial)
-  '2026-12-29': {abertura:'19:00', fechamento:'22:30'},
-  '2026-12-30': {abertura:'19:00', fechamento:'22:30'},
-  '2026-12-31': null, '2027-01-01': null,                // fechado
-  '2027-01-02': {abertura:'19:00', fechamento:'22:30'},
-  '2027-01-03': {abertura:'19:00', fechamento:'22:30'},
-};
-// Aviso especial: aparece até a data indicada (inclusive).
-const AVISO_ESPECIAL = {ate:'2027-01-03', texto:'Horário especial de fim de ano: abertos em 28, 29 e 30/12 e em 02 e 03/01, das 19h às 22h30. Fechados em 31/12 e 01/01. Voltamos sábado, 02/01, às 19h.'};
 const CARDAPIO = {
 tamanhos: [
 {nome:'Broto',desc:'25 cm, 4 fatias',meio:false},
 {nome:'Grande',desc:'35 cm, 8 fatias',meio:true},
 ],
 pizzas: [
-{id:'P01',nome:'Alho Dourado',cat:'salgada',ing:'Molho de tomate, muçarela, alho frito e orégano',precos:[3690,6090]},
-{id:'P02',nome:'Americana',cat:'salgada',ing:'Molho de tomate, muçarela, bacon, ovos, catupiry, batata palha e orégano',precos:[4090,6890]},
-{id:'P03',nome:'Bacon',cat:'salgada',ing:'Molho de tomate, muçarela, bacon, tomate, azeitona e orégano',precos:[3890,6490]},
-{id:'P04',nome:'Baiana',cat:'salgada',ing:'Molho de tomate, muçarela, calabresa moída, cebola, pimenta calabresa e orégano',precos:[3790,6290]},
-{id:'P05',nome:'Brócolis',cat:'salgada',ing:'Molho de tomate, muçarela, brócolis, alho, bacon e orégano',precos:[3890,6490]},
-{id:'P06',nome:'Calabresa',cat:'salgada',ing:'Molho de tomate, muçarela, calabresa, cebola e orégano',precos:[3590,5890]},
-{id:'P07',nome:'Frango com Catupiry',cat:'salgada',ing:'Molho de tomate, muçarela, frango desfiado, catupiry e orégano',precos:[3990,6690]},
-{id:'P08',nome:'Lombo Canadense',cat:'salgada',ing:'Molho de tomate, muçarela, lombo canadense, cebola e orégano',precos:[4090,6890]},
-{id:'P09',nome:'Margherita',cat:'salgada',ing:'Molho de tomate, muçarela, tomate, manjericão e orégano',precos:[3790,6290]},
-{id:'P10',nome:'Moda da Casa',cat:'salgada',ing:'Molho de tomate, muçarela, calabresa fatiada, lombo canadense em tiras, bacon crocante, catupiry, cebola, azeitona e orégano',precos:[4690,7890]},
-{id:'P11',nome:'Muçarela',cat:'salgada',ing:'Molho de tomate, muçarela, tomate e orégano',precos:[3590,5890]},
-{id:'P12',nome:'Palmito',cat:'salgada',ing:'Molho de tomate, muçarela, palmito e orégano',precos:[3990,6690]},
-{id:'P13',nome:'Pepperoni',cat:'salgada',ing:'Molho de tomate, muçarela, pepperoni e orégano',precos:[4290,7190]},
-{id:'P14',nome:'Portuguesa',cat:'salgada',ing:'Molho de tomate, muçarela, presunto, ovo, cebola, azeitona e orégano',precos:[3990,6690]},
-{id:'P15',nome:'Quatro Queijos',cat:'salgada',ing:'Molho de tomate, muçarela, provolone, parmesão, gorgonzola e orégano',precos:[4290,7190]},
+{id:'P01',nome:'Alho Dourado',cat:'salgada',ing:'Molho de tomate, muçarela, alho frito e orégano',precos:[3890,6490]},
+{id:'P02',nome:'Americana',cat:'salgada',ing:'Molho de tomate, muçarela, bacon, ovos, catupiry, batata palha e orégano',precos:[4390,7290]},
+{id:'P03',nome:'Bacon',cat:'salgada',ing:'Molho de tomate, muçarela, bacon, tomate, azeitona e orégano',precos:[4090,6890]},
+{id:'P04',nome:'Baiana',cat:'salgada',ing:'Molho de tomate, muçarela, calabresa moída, cebola, pimenta calabresa e orégano',precos:[3990,6690]},
+{id:'P05',nome:'Brócolis',cat:'salgada',ing:'Molho de tomate, muçarela, brócolis, alho, bacon e orégano',precos:[4090,6890]},
+{id:'P06',nome:'Calabresa',cat:'salgada',ing:'Molho de tomate, muçarela, calabresa, cebola e orégano',precos:[3790,6190]},
+{id:'P07',nome:'Frango com Catupiry',cat:'salgada',ing:'Molho de tomate, muçarela, frango desfiado, catupiry e orégano',precos:[4190,7090]},
+{id:'P08',nome:'Lombo Canadense',cat:'salgada',ing:'Molho de tomate, muçarela, lombo canadense, cebola e orégano',precos:[4390,7290]},
+{id:'P09',nome:'Margherita',cat:'salgada',ing:'Molho de tomate, muçarela, tomate, manjericão e orégano',precos:[3990,6690]},
+{id:'P10',nome:'Moda da Casa',cat:'salgada',ing:'Molho de tomate, muçarela, calabresa fatiada, lombo canadense em tiras, bacon crocante, catupiry, cebola, azeitona e orégano',precos:[4990,8290]},
+{id:'P11',nome:'Muçarela',cat:'salgada',ing:'Molho de tomate, muçarela, tomate e orégano',precos:[3790,6190]},
+{id:'P12',nome:'Palmito',cat:'salgada',ing:'Molho de tomate, muçarela, palmito e orégano',precos:[4190,7090]},
+{id:'P13',nome:'Pepperoni',cat:'salgada',ing:'Molho de tomate, muçarela, pepperoni e orégano',precos:[4590,7590]},
+{id:'P14',nome:'Portuguesa',cat:'salgada',ing:'Molho de tomate, muçarela, presunto, ovo, cebola, azeitona e orégano',precos:[4190,7090]},
+{id:'P15',nome:'Quatro Queijos',cat:'salgada',ing:'Molho de tomate, muçarela, provolone, parmesão, gorgonzola e orégano',precos:[4590,7590]},
 ],
 bordas: [
-{nome:'Catupiry',preco:900},
-{nome:'Cheddar',preco:900},
+{nome:'Catupiry',preco:1100},
+{nome:'Cheddar',preco:1100},
 ],
 bebidas: [
 {grupo:'Águas',nome:'Água mineral',vol:'500 ml',preco:300},
 {grupo:'Águas',nome:'Água mineral com gás',vol:'500 ml',preco:400},
 {grupo:'Refrigerantes em lata',nome:'Coca-Cola lata',vol:'350 ml',preco:600},
 {grupo:'Refrigerantes em lata',nome:'Coca-Cola Zero lata',vol:'350 ml',preco:600},
-{grupo:'Refrigerantes em lata',nome:'Guaraná lata',vol:'350 ml',preco:600},
-{grupo:'Refrigerantes em lata',nome:'Guaraná Zero lata',vol:'350 ml',preco:600},
+{grupo:'Refrigerantes em lata',nome:'Fanta Guaraná lata',vol:'350 ml',preco:600},
+{grupo:'Refrigerantes em lata',nome:'Fanta Laranja lata',vol:'350 ml',preco:600},
+{grupo:'Refrigerantes em lata',nome:'Fanta Uva lata',vol:'350 ml',preco:600},
 {grupo:'Refrigerantes em lata',nome:'Pepsi lata',vol:'350 ml',preco:600},
 {grupo:'Refrigerantes em lata',nome:'Pepsi Black lata',vol:'350 ml',preco:600},
 {grupo:'Refrigerantes em lata',nome:'Schweppes lata',vol:'350 ml',preco:600},
 {grupo:'Refrigerantes em lata',nome:'Sprite lata',vol:'350 ml',preco:600},
 {grupo:'Refrigerantes em lata',nome:'Sprite Zero lata',vol:'350 ml',preco:600},
-{grupo:'Refrigerantes em lata',nome:'Sukita Laranja lata',vol:'350 ml',preco:600},
-{grupo:'Refrigerantes em lata',nome:'Sukita Uva lata',vol:'350 ml',preco:600},
-{grupo:'Refrigerantes em lata',nome:'Tônica lata',vol:'350 ml',preco:600},
+{grupo:'Sucos em lata',nome:'Suco Del Valle Uva lata',vol:'290 ml',preco:600},
 {grupo:'Refrigerantes Pet 1 L',nome:'Coca-Cola Pet',vol:'1 L',preco:1000},
 {grupo:'Refrigerantes Pet 1 L',nome:'Coca-Cola Zero Pet',vol:'1 L',preco:1000},
 ]
@@ -334,51 +318,35 @@ function agoraSP(){
   const p = new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
   const g = t => p.find(x => x.type === t).value;
   const d = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[g('weekday')];
-  const ymd = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
-  return {dia:d, ymd, min:(parseInt(g('hour'),10)%24)*60 + parseInt(g('minute'),10)};
-}
-// Informações de um dia (off = 0 hoje, 1 amanhã, -1 ontem...), já considerando as exceções por data.
-function diaInfo(off){
-  const {ymd} = agoraSP();
-  const dt = new Date(Date.UTC(ymd[0], ymd[1]-1, ymd[2]+off, 12));
-  const key = dt.toISOString().slice(0,10);
-  const dia = dt.getUTCDay();
-  const h = Object.prototype.hasOwnProperty.call(EXCECOES, key) ? EXCECOES[key] : HORARIOS[dia];
-  return {key, dia, h, dd: key.slice(8,10) + '/' + key.slice(5,7)};
+  return {dia:d, min:(parseInt(g('hour'),10)%24)*60 + parseInt(g('minute'),10)};
 }
 const min = s => { const [h,m] = s.split(':').map(Number); return h*60 + m; };
 function aberto(){
-  const {min:m} = agoraSP();
-  const hj = diaInfo(0).h;
+  const {dia, min:m} = agoraSP();
+  const hj = HORARIOS[dia];
   if (hj && m >= min(hj.abertura) && m < min(hj.fechamento)) return true;
-  const ontem = diaInfo(-1).h;
+  const ontem = HORARIOS[(dia+6)%7];
   if (ontem && min(ontem.fechamento) <= min(ontem.abertura) && m < min(ontem.fechamento)) return true;
   return false;
 }
 let estaAberto = false;
-function atualizaAviso(){
-  const el = $('#avisoSemana');
-  const hoje = diaInfo(0).key;
-  const mostrar = AVISO_ESPECIAL && hoje <= AVISO_ESPECIAL.ate;
-  el.hidden = !mostrar;
-  if (mostrar) el.textContent = AVISO_ESPECIAL.texto;
-}
 function atualizaStatus(){
   estaAberto = aberto();
   const el = $('#status');
   el.className = 'status ' + (estaAberto ? 'aberto' : 'fechado');
-  const {min:agora} = agoraSP();
-  const hj = diaInfo(0).h;
+  const {dia, min:agora} = agoraSP();
+  const hj = HORARIOS[dia];
   if (estaAberto){
     $('#statusTxt').textContent = 'Aberto agora, até ' + hm(hj.fechamento);
   } else if (hj && agora < min(hj.abertura)){
     // ainda não abriu hoje (ex.: depois da meia-noite ou durante a tarde)
     $('#statusTxt').textContent = 'Fechado. Voltamos hoje às ' + hm(hj.abertura);
   } else {
-    let off = 1, i = null;
-    for (; off <= 21; off++){ i = diaInfo(off); if (i.h) break; }
-    $('#statusTxt').textContent = i && i.h
-      ? 'Fechado. Voltamos ' + (off === 1 ? 'amanhã' : NOME_DIA[i.dia].toLowerCase() + ' (' + i.dd + ')') + ' às ' + hm(i.h.abertura)
+    let prox = dia, tentativas = 0;
+    do { prox = (prox+1)%7; tentativas++; } while (!HORARIOS[prox] && tentativas < 7);
+    const h = HORARIOS[prox];
+    $('#statusTxt').textContent = h
+      ? 'Fechado. Voltamos ' + (tentativas===1 ? 'amanhã' : NOME_DIA[prox].toLowerCase()) + ' às ' + hm(h.abertura)
       : 'Fechado';
   }
   if (!$('#folhaCarrinho').hidden) renderTotais();
@@ -718,9 +686,8 @@ $('#ctEnviar').addEventListener('click', () => {
 
 renderCardapio();
 atualizaStatus();
-atualizaAviso();
 atualizaBarra();
-setInterval(function(){ atualizaStatus(); atualizaAviso(); }, 60000);
+setInterval(atualizaStatus, 60000);
 })();
 </script>
 </body>
